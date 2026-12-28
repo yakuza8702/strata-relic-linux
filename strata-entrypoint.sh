@@ -11,6 +11,8 @@
 #   KV_RESIDENT     attention-cache rows kept in VRAM, rest streams from RAM     (default 16384)
 #   PLE_GGUF        engram/PLE table GGUF; absolute or relative to GGUF_DIR      (default: none)
 #   DRAFT_MODEL     DFlash2 drafter pack dir; absolute or relative to GGUF_DIR   (default: none)
+#   VISION          no | cpu | on — enable picture input (--vision). The encoder is the separate
+#                   strata-vision component; this binary has no --vision-tokens or mmproj flag.
 #   EXTRA_SETUP_FLAGS / EXTRA_USER_ARGS
 #                   extra strata flags, appended verbatim (same keys as polystrata .env files)
 #   STRATA_DF2_HEAD set to "native" in the .env to draft without a vocab file;
@@ -24,6 +26,7 @@ KV=${KV:-q4_0}
 KV_RESIDENT=${KV_RESIDENT:-16384}
 PLE_GGUF=${PLE_GGUF:-}
 DRAFT_MODEL=${DRAFT_MODEL:-}
+VISION=${VISION:-no}
 
 # Find the trunk: first shard of the GGUF folder, like the polystrata entrypoint. The engine
 # reads sibling shards itself; mmproj files are never the trunk.
@@ -60,6 +63,11 @@ if [ -n "$DRAFT_MODEL" ]; then
     --draft-conf 0.45 --spec 8 --draft-tap block-input
 fi
 
-echo "strata-relic: trunk $(basename "$SHARD") ctx=$CONTEXT kv=$KV ple=${PLE_GGUF:-none} draft=${DRAFT_MODEL:-none}"
+case "$VISION" in
+  no|off|""|0) ;;
+  *) set -- "$@" --vision ;;
+esac
+
+echo "strata-relic: trunk $(basename "$SHARD") ctx=$CONTEXT kv=$KV ple=${PLE_GGUF:-none} draft=${DRAFT_MODEL:-none} vision=$VISION"
 # shellcheck disable=SC2086
 exec /usr/local/bin/strata "$@" ${EXTRA_SETUP_FLAGS:-} ${EXTRA_USER_ARGS:-}
