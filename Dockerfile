@@ -20,6 +20,11 @@ ARG STRATA_REV=7c98495a367b22cd968bb46f0a474058dbaf377b
 
 FROM nvidia/cuda:${CUDA_VERSION}-devel-ubuntu24.04 AS builder
 
+# Stage-scoped re-declaration: ARGs declared before the first FROM are only visible
+# to FROM lines, not inside build stages. Without this, ${STRATA_REV} expands empty
+# and the fetch silently grabs the default branch tip instead of the pinned revision.
+ARG STRATA_REV=7c98495a367b22cd968bb46f0a474058dbaf377b
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git cmake ninja-build ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -29,8 +34,9 @@ WORKDIR /src
 RUN mkdir upstream && cd upstream \
     && git init -q \
     && git remote add origin https://github.com/Niko1221/Strata.git \
-    && git fetch --depth 1 origin ${STRATA_REV} \
-    && git checkout -q FETCH_HEAD
+    && git fetch --depth 1 origin "${STRATA_REV}" \
+    && git checkout -q FETCH_HEAD \
+    && test "$(git rev-parse HEAD)" = "${STRATA_REV}"
 
 # The fork's patches, vendored from KyokoTanaami/strata-relic@8e3fa15 (patches/LINUX.md).
 COPY patches/custom-strata-vs-v0.2.37.patch patches/linux-gcc-build-fix.patch /src/patches/
