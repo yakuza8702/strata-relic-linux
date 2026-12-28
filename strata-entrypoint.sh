@@ -7,7 +7,7 @@
 # Environment (all optional except when drafting):
 #   GGUF_DIR        folder holding the trunk GGUF (single file or first shard)   (default /models)
 #   CONTEXT         max context tokens                                           (default 65536)
-#   KV              fp16 | q8_0 | q4_0                                           (default q4_0)
+#   KV              fp16 | bf16 | int8 | fp8 | q4_0 | k8v4  (q8_0 is NOT accepted here)   (default q4_0)
 #   KV_RESIDENT     attention-cache rows kept in VRAM, rest streams from RAM     (default 16384)
 #   PLE_GGUF        engram/PLE table GGUF; absolute or relative to GGUF_DIR      (default: none)
 #   DRAFT_MODEL     DFlash2 drafter pack dir; absolute or relative to GGUF_DIR   (default: none)
