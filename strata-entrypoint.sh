@@ -60,7 +60,7 @@ if [ -n "$PLE_GGUF" ]; then
 fi
 if [ -n "$DRAFT_MODEL" ]; then
   set -- "$@" --draft dflash2 --draft-model "$(resolve "$DRAFT_MODEL")" \
-    --draft-conf 0.45 --spec 8 --draft-tap block-input
+    --draft-conf 0.45 --spec 8 --draft-tap block-input --draft-fallback none
 fi
 
 case "$VISION" in
